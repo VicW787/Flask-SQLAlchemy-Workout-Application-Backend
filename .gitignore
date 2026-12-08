@@ -222,6 +222,4 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Database files
-.db
-instance/
+.vscode/
