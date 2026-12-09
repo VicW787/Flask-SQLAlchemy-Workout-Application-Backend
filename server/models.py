@@ -8,8 +8,15 @@ db = SQLAlchemy()
 class Exercise(db.Model):
     __tablename__ = "exercises"
 
+    __table_args__ = (
+        db.CheckConstraint("length(name) > 0",
+name="ck_exercise_name_not_empty"),
+        db.CheckConstraint("length(category) > 0",
+name="ck_exercise_category_not_empty"),
+    )
+
     id = db.Column(db.Integer, primary_key=True)
-    name = db.Column(db.String, nullable=False)
+    name = db.Column(db.String, nullable=False, unique=True)
     category = db.Column(db.String, nullable=False)
     equipment_needed = db.Column(db.Boolean, nullable=False, default=False)
 
@@ -18,8 +25,15 @@ class Exercise(db.Model):
     )
     workouts = association_proxy("workout_exercises", "workout")    
 
+
+
 class Workout(db.Model):
     __tablename__ = "workouts"
+
+    __table_args__ = (
+        db.CheckConstratint("duration_minutes > 0",
+name="ck_without_duration_positive"),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     date = db.Column(db.Date, nullable=False)
@@ -31,8 +45,22 @@ class Workout(db.Model):
     )
     exercises = association_proxy("workout_exercises", "exercise")
 
+
+
+
 class WorkoutExercise(db.Model):
     __tablename__ = "workout_exercises"
+
+    __table_args__ = (
+        db.CheckConstraint("reps IS NULL OR reps >0",
+name="ck_we_reps_positive"),
+        db.CheckConstraint("sets IS NULL OR sets >0",
+name="ck_we_sets_positive"),
+        db.CheckConstraint(
+            "duration_seconds IS NULL OR duration_seconds > 0",
+            name="ck_we_duration_positive",
+        ),
+    )
 
     id = db.Column(db.Integer, primary_key=True)
     workout_id = db.Column(db.Integer, db.ForeignKey("workouts.id"), nullable=False)
