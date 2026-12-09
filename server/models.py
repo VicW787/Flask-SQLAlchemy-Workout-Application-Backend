@@ -4,6 +4,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 
 db = SQLAlchemy()
 
+
 class Exercise(db.Model):
     __tablename__ = "exercises"
 
