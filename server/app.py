@@ -1,5 +1,6 @@
 from flask import Flask, make_response
 from flask_migrate import Migrate
+from marshmallow import ValidationError
 
 from models import db, Exercise, Workout, WorkoutExercise
 
