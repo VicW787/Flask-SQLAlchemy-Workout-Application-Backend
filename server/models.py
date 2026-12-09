@@ -4,6 +4,7 @@ from sqlalchemy.ext.associationproxy import association_proxy
 
 db = SQLAlchemy()
 
+CATEGORIES = ["strength", "cardio", "flexibility", "balance", "other"]
 
 class Exercise(db.Model):
     __tablename__ = "exercises"
@@ -25,6 +26,21 @@ name="ck_exercise_category_not_empty"),
     )
     workouts = association_proxy("workout_exercises", "workout")    
 
+    @validates("name")
+    def validate_name(self, key, value):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError("Exercise name cannot be empty.")
+        return value.strip()
+
+    @validates("category")
+    def validate_category(self, key, value):
+        if value not in CATEGORIES:
+            raise ValueError(f"Category must be one of: {', '.join(CATEGORIES)}.")
+        return value
+
+    def __repr__(self):
+        return f"<Exercise {self.id}: {self.name}>"
+
 
 
 class Workout(db.Model):
@@ -44,6 +60,17 @@ name="ck_without_duration_positive"),
         "WorkoutExercise", back_populates="workout", cascade="all, delete-orphan"
     )
     exercises = association_proxy("workout_exercises", "exercise")
+
+    @validates("duration_minutes")
+    def validate_duration(self, key, value):
+        if not isinstance(value, int) or value <= 0:
+            raise ValueError("duration_minutes must be a whole number greater than 0.")
+        return value
+
+
+    def __repr__(self):
+        return f"<Workout {self.id}: {self.date}>"
+
 
 
 
@@ -71,6 +98,18 @@ name="ck_we_sets_positive"),
 
     workout = db.relationship("Workout", back_populates="workout_exercises")
     exercise = db.relationship("Exercise", back_populates="workout_exercises")
+
+
+    @validates("reps", "sets", "duration_seconds")
+    def validate_duration(self, key, value):
+        if value is not None and (not isinstance(value, int) or value <= 0):
+            raise ValueError(f"{key} must be a whole number greater 0.")
+        return value
+
+
+    def __repr__(self):
+        return f"<WorkoutExercise workout={self.workout_id} exercise={self.exercise_id}>"
+
 
 
 
