@@ -1,6 +1,6 @@
 from flask_sqlalchemy import SQLAlchemy
 from sqlachemy.orm import validates
-from sqlalchemy.ext.associationproxy import association_proxy
+
 
 db = SQLAlchemy()
 
